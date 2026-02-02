@@ -2,17 +2,29 @@
 
 import Image from "next/image";
 import { motion } from "framer-motion";
+import {useEffect, useState} from "react";
 
-const notices = [
-    { title: "Holiday on Netaji Jayanti", date: "23 Jan 2026", isNew: true },
-    { title: "Holiday on Republic Day", date: "26 Jan 2026", isNew: true },
-    { title: "End Semester Examination Schedule Released", date: "20 Jan 2026", isNew: true },
-    { title: "Admission Open for B.Tech 2025–26", date: "15 Jan 2026", isNew: false },
-    { title: "Internal Assessment Submission Deadline", date: "10 Jan 2026", isNew: false },
-    { title: "Workshop on AI & Machine Learning", date: "05 Jan 2026", isNew: false },
-];
+type Notice = {
+    id: number;
+    title: string;
+    date: string;
+    isNew: boolean;
+}
 
 export default function NewsPage() {
+    const [notices, setNotices] = useState<Notice[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    // Fetch notices from backend api
+    useEffect(() => {
+        fetch("/api/notices")
+            .then((res) => res.json())
+            .then((data) => {
+                setNotices(data);
+                setLoading(false);
+            })
+            .catch(() => setLoading(false));
+    }, []);
     return (
         <>
             {/* ================= HERO ================= */}
@@ -47,6 +59,11 @@ export default function NewsPage() {
                         📢 Notice Board
                     </motion.h2>
 
+                    {/* Loading State */}
+                    {loading && (
+                        <p className="text-gray-500 text-center">Loading notices...</p>
+                    )}
+
                     {/* Notice Cards */}
                     <div className="space-y-6">
                         {notices.map((notice, index) => (
@@ -64,8 +81,8 @@ export default function NewsPage() {
                                             {notice.title}
                                             {notice.isNew && (
                                                 <span className="ml-3 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
-                          NEW
-                        </span>
+                                                  NEW
+                                                </span>
                                             )}
                                         </h3>
                                         <p className="text-sm text-gray-500 mt-1">
@@ -74,8 +91,8 @@ export default function NewsPage() {
                                     </div>
 
                                     <span className="text-blue-700 font-medium cursor-pointer hover:underline">
-                    View
-                  </span>
+                                       View
+                                    </span>
                                 </div>
                             </motion.div>
                         ))}
