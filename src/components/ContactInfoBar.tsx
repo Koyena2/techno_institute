@@ -40,7 +40,7 @@ export default function ContactInfoBar() {
                     <div className="w-16 h-16 mx-auto -mt-12 mb-4 flex items-center justify-center rounded-full bg-white shadow-lg text-yellow-600 text-2xl">🏢</div>
                     <h4 className="font-semibold mb-2">Office Hours</h4>
                     <p className="text-sm text-gray-600">
-                        Tuesday to Saturday <br />
+                        Monday to Saturday <br />
                         10:00 – 18:00
                     </p>
                 </div>

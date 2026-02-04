@@ -12,6 +12,7 @@ import StatsSection from "@/components/StatsSection";
 import TeamSection from "@/components/TeamSection";
 import HighlightsSection from "@/components/HighlightsSection";
 
+
 const heroImages = [
     "/images/college.jpeg",
     "/images/highlight3.jpeg",
@@ -38,7 +39,7 @@ export default function HomePage() {
         <div className="min-h-screen bg-gradient-to-br from-sky-100 via-blue-50 to-teal-100">
             {/* ================= HERO SECTION ================= */}
             <section className="relative min-h-screen w-full overflow-hidden">
-                {/* Background Image */}
+
                 <AnimatePresence>
                     <motion.div
                         key={current}

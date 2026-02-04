@@ -1,146 +1,101 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import ScrollReveal from "@/components/ScrollReveal";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
-const images = [
-    "/gallery/icon.png",
-    "/gallery/img_1.png",
-    "/gallery/img_2.png",
-    "/gallery/img_3.png",
-    "/gallery/img_4.png",
-    "/gallery/img_5.png",
-    "/gallery/img_6.png",
-    "/gallery/img_7.png",
-];
-
-const videos = [
-    {
-        thumbnail: "/gallery/thumbnail.png",
-        url: "https://www.youtube.com/embed/ZOTjNNcgG64",
-    },
-    {
-        thumbnail: "/gallery/video2.jpg",
-        url: "https://www.youtube.com/embed/13Qwnc1-JNo",
-    },
-];
+type GalleryItem = {
+    id: number;
+    title: string;
+    type: "image" | "video";
+    image?: string;
+    thumbnail?: string;
+    videoUrl?: string;
+    category: string;
+};
 
 export default function GalleryPage() {
-    const [filter, setFilter] = useState<"all" | "photos" | "videos">("all");
+    const [gallery, setGallery] = useState<GalleryItem[]>([]);
     const [activeVideo, setActiveVideo] = useState<string | null>(null);
 
+    useEffect(() => {
+        fetch("/api/gallery")
+            .then((res) => res.json())
+            .then((data) => setGallery(data));
+    }, []);
+
     return (
-        <>
-            {/* ================= HERO ================= */}
-            <section className="relative h-[55vh] w-full">
-                <Image
-                    src="/images/mou-banner.jpeg"
-                    alt="College Gallery"
-                    fill
-                    priority
-                    className="object-cover"
-                />
-                <div className="absolute inset-0 bg-black/55" />
-                <div className="absolute inset-0 flex items-center justify-center text-center">
-                    <h1 className="text-4xl md:text-5xl font-bold text-white">
-                        Photo & Video Gallery
-                    </h1>
-                </div>
-            </section>
+        <section className="py-20 bg-gradient-to-br from-sky-50 to-teal-50">
+            <div className="px-6 md:px-16 lg:px-24">
 
-            {/* ================= CONTENT ================= */}
-            <section className="py-20">
-                <div className="max-w-7xl mx-auto px-10">
+                <h1 className="text-4xl md:text-5xl font-bold text-blue-900 mb-12 text-center">
+                    Photo & Video Gallery
+                </h1>
 
-                    {/* FILTER BUTTONS */}
-                    <div className="flex gap-4 mb-12 justify-center">
-                        {["all", "photos", "videos"].map((item) => (
-                            <button
-                                key={item}
-                                onClick={() => setFilter(item as any)}
-                                className={`px-6 py-2 rounded-full font-medium transition ${
-                                    filter === item
-                                        ? "bg-blue-600 text-white"
-                                        : "bg-gray-100 hover:bg-gray-200"
-                                }`}
-                            >
-                                {item.toUpperCase()}
-                            </button>
-                        ))}
-                    </div>
+                <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                    {gallery.map((item) => (
+                        <motion.div
+                            key={item.id}
+                            whileHover={{ scale: 1.05 }}
+                            className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-xl transition cursor-pointer"
+                            onClick={() => {
+                                if (item.type === "video" && item.videoUrl) {
+                                    setActiveVideo(item.videoUrl);
+                                }
+                            }}
+                        >
+                            <div className="relative h-56">
+                                <Image
+                                    src={
+                                        item.type === "image"
+                                            ? item.image!
+                                            : item.thumbnail!
+                                    }
+                                    alt={item.title}
+                                    fill
+                                    className="object-cover"
+                                />
 
-                    {/* GALLERY GRID */}
-                    <ScrollReveal>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8">
-
-                            {/* IMAGES */}
-                            {(filter === "all" || filter === "photos") &&
-                                images.map((src, i) => (
-                                    <div
-                                        key={i}
-                                        className="relative h-64 rounded-xl overflow-hidden shadow-lg hover:scale-105 transition"
-                                    >
-                                        <Image
-                                            src={src}
-                                            alt="Gallery Image"
-                                            fill
-                                            className="object-cover"
-                                        />
+                                {item.type === "video" && (
+                                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                        <span className="text-white text-4xl">▶</span>
                                     </div>
-                                ))}
+                                )}
+                            </div>
 
-                            {/* VIDEOS */}
-                            {(filter === "all" || filter === "videos") &&
-                                videos.map((video, i) => (
-                                    <div
-                                        key={i}
-                                        onClick={() => setActiveVideo(video.url)}
-                                        className="relative h-64 rounded-xl overflow-hidden shadow-lg cursor-pointer group"
-                                    >
-                                        <Image
-                                            src={video.thumbnail}
-                                            alt="Gallery Video"
-                                            fill
-                                            className="object-cover"
-                                        />
-                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                                            <span className="text-white text-5xl">▶</span>
-                                        </div>
-                                    </div>
-                                ))}
-                        </div>
-                    </ScrollReveal>
+                            <div className="p-4">
+                                <h3 className="font-semibold text-gray-800">
+                                    {item.title}
+                                </h3>
+                                <p className="text-sm text-blue-600">
+                                    {item.category}
+                                </p>
+                            </div>
+                        </motion.div>
+                    ))}
                 </div>
-            </section>
+            </div>
 
             {/* ================= VIDEO MODAL ================= */}
-            {activeVideo && (
-                <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center">
-
-                    {/* Close Button */}
-                    <button
+            <AnimatePresence>
+                {activeVideo && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center"
                         onClick={() => setActiveVideo(null)}
-                        className="absolute top-6 right-6 text-white text-4xl font-bold"
                     >
-                        ×
-                    </button>
-
-                    {/* Video Container */}
-                    <div
-                        className="w-[90%] md:w-[70%] aspect-video bg-black rounded-lg overflow-hidden"
-                        onClick={(e) => e.stopPropagation()}
-                    >
-                        <iframe
-                            src={activeVideo}
-                            className="w-full h-full"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowFullScreen
-                            referrerPolicy="strict-origin-when-cross-origin"
-                        />
-                    </div>
-                </div>
-            )}
-        </>
+                        <div className="bg-black w-[90%] md:w-[70%] h-[60%]">
+                            <iframe
+                                src={activeVideo}
+                                className="w-full h-full"
+                                allowFullScreen
+                            />
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </section>
     );
 }

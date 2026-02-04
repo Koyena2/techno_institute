@@ -1,6 +1,38 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
+
+/* ================= TYPES ================= */
+type EnquiryOption = {
+    icon: string;
+    title: string;
+    subtitle: string;
+};
+
+/* ================= DATA ================= */
+const enquiryOptions: EnquiryOption[] = [
+    {
+        icon: "🎓",
+        title: "Admission Enquiry",
+        subtitle: "Apply Now",
+    },
+    {
+        icon: "📞",
+        title: "Call Us",
+        subtitle: "+91 98765 43210",
+    },
+    {
+        icon: "📧",
+        title: "Email Us",
+        subtitle: "admission@tecb.edu.in",
+    },
+    {
+        icon: "🏫",
+        title: "Visit Campus",
+        subtitle: "Habra, WB",
+    },
+];
 
 export default function AdmissionsPage() {
     const [formData, setFormData] = useState({
@@ -48,7 +80,7 @@ export default function AdmissionsPage() {
                 course: "",
                 mobile: "",
             });
-        } catch (error) {
+        } catch {
             setMessage("❌ Something went wrong. Please try again.");
         } finally {
             setLoading(false);
@@ -58,6 +90,7 @@ export default function AdmissionsPage() {
     return (
         <div className="min-h-screen flex justify-center pt-24 px-4">
             <div className="w-full max-w-xl">
+
                 {/* PAGE TITLE */}
                 <section className="mb-8 text-center">
                     <h1 className="text-4xl font-bold text-blue-900 mb-2">
@@ -68,7 +101,39 @@ export default function AdmissionsPage() {
                     </p>
                 </section>
 
-                {/* FORM */}
+                {/* ================= ENQUIRY OPTIONS ================= */}
+                <div className="relative max-w-4xl mx-auto mb-24">
+
+                    {/* Divider Lines */}
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="w-full h-px bg-gray-300" />
+                        <div className="h-full w-px bg-gray-300 absolute" />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-16">
+                        {enquiryOptions.map((item, index) => (
+                            <motion.div
+                                key={index}
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.4, delay: index * 0.1 }}
+                                whileHover={{ scale: 1.05 }}
+                                className="bg-white text-center py-10 relative z-10 cursor-pointer rounded-xl shadow"
+                            >
+                                <div className="text-4xl mb-4">{item.icon}</div>
+                                <h3 className="text-lg font-medium">
+                                    {item.title}
+                                </h3>
+                                <p className="text-red-600 font-semibold">
+                                    {item.subtitle}
+                                </p>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* ================= FORM ================= */}
                 <form
                     onSubmit={handleSubmit}
                     className="bg-[#4b2e1e] text-white rounded-xl p-8 shadow-xl space-y-6"
